@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InvestNow - Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0e17;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1f2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8b5cf6;
+            border-radius: 3px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        @keyframes notificationPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .slide-up { animation: slideUp 0.4s ease-out; }
+        .notification-pop { animation: notificationPop 0.5s ease-out; }
+
+        .glass {
+            background: rgba(26, 31, 46, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+        }
+        .btn-admin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            transition: all 0.3s ease;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-admin-create {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .btn-admin-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            color: white;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .input-field option {
+            background: #1a1f2e;
+            color: white;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+        .badge-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+        .badge-admin {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+        }
+        .badge-referral {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            animation: slideUp 0.4s ease-out;
+            max-width: 400px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(26, 31, 46, 0.9), rgba(17, 21, 32, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .sidebar-link {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-left-color: #8b5cf6;
+        }
+        .sidebar-link.active {
+            background: rgba(139, 92, 246, 0.15);
+            border-left-color: #8b5cf6;
+            color: #a78bfa;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 72px; }
+            .sidebar-text { display: none; }
+            .main-content { margin-left: 72px; }
+            .sidebar .p-6 { padding: 12px; }
+            .sidebar .p-6 h1 { font-size: 0.9rem; }
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { width: 0px; }
+        .hide-scrollbar { scrollbar-width: none; }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6b7280;
+        }
+        .password-toggle:hover {
+            color: #9ca3af;
+        }
+
+        .admin-bell {
+            position: relative;
+            cursor: pointer;
+        }
+        .admin-bell .notification-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            background: #ef4444;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        .admin-table th {
+            background: rgba(26, 31, 46, 0.8);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #9ca3af;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+        }
+        .admin-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .admin-table .new-user-row {
+            animation: notificationPop 0.5s ease-out;
+            background: rgba(139, 92, 246, 0.05);
+        }
+        .admin-table .new-user-row td {
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .admin-login-badge {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+        }
+
+        .folder-structure {
+            background: rgba(26, 31, 46, 0.3);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+        .folder-structure .folder {
+            color: #a78bfa;
+        }
+        .folder-structure .file {
+            color: #34d399;
+        }
+        .folder-structure .highlight {
+            color: #fbbf24;
+        }
+
+        .admin-portal-bg {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(59, 130, 246, 0.05));
+        }
+        .admin-portal-bg .glass {
+            border-color: rgba(139, 92, 246, 0.15);
+        }
+
+        .forgot-password-link {
+            color: #a78bfa;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .forgot-password-link:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+
+        .admin-create-section {
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+        .admin-create-section .admin-badge {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .admin-create-section .input-field {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+
+        .portal-badge.admin {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        /* Password strength indicator */
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 4px;
+            transition: all 0.3s ease;
+        }
+        .password-strength.weak {
+            background: #ef4444;
+            width: 33%;
+        }
+        .password-strength.medium {
+            background: #f59e0b;
+            width: 66%;
+        }
+        .password-strength.strong {
+            background: #10b981;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================== -->
+    <!-- TOAST NOTIFICATION                              -->
+    <!-- ============================================== -->
+    <div id="toastContainer" class="toast hidden">
+        <div id="toastMessage" class="glass text-white px-6 py-4 rounded-xl shadow-2xl border border-gray-700/50 max-w-md">
+            <div class="flex items-center gap-3">
+                <i id="toastIcon" class="fas fa-check-circle text-green-400 text-xl"></i>
+                <span id="toastText" class="text-sm font-medium">Success!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- ADMIN LOGIN SCREEN                             -->
+    <!-- ============================================== -->
+    <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center bg-[#0a0e17] p-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-3 mb-2">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-user-shield text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold gradient-text">Admin Portal</h1>
+                </div>
+                <p class="text-gray-400 text-sm">Manage your investment platform</p>
+                <div class="mt-2 inline-block bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full text-xs text-purple-400">
+                    <i class="fas fa-folder mr-1"></i> /admin/
+                </div>
+            </div>
+
+            <!-- Admin Login Form -->
+            <div id="adminLoginForm" class="glass rounded-2xl p-8 slide-up">
+                <h2 class="text-xl font-semibold text-white mb-2">Admin Login</h2>
+                <p class="text-gray-400 text-sm mb-6">Enter your admin credentials</p>
+                <form id="adminLoginFormElement" onsubmit="handleAdminLogin(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Admin Email</label>
+                            <input type="email" id="adminEmail" placeholder="admin@investnow.com" required
+                            class="input-field w-full px-4 py-3 rounded-xl" />
+                        </div>
+                        <div class="relative">
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Admin Password</label>
+                            <input type="password" id="adminPassword" placeholder="••••••••" required
+                            class="input-field w-full px-4 py-3 rounded-xl" />
+                            <span class="password-toggle" onclick="togglePassword('adminPassword')">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <button type="submit" class="btn-admin w-full py-3 rounded-xl text-white font-semibold">
+                                <i class="fas fa-user-shield mr-2"></i> Login to Admin
+                            </button>
+                        </div>
+                        <div class="text-right">
+                            <span class="forgot-password-link" onclick="showForgotPassword()">
+                                <i class="fas fa-key mr-1"></i> Forgot Password?
+                            </span>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Admin Create User Section -->
+                <div class="admin-create-section">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="admin-badge"><i class="fas fa-user-plus mr-1"></i> Create User</span>
+                        <span class="text-xs text-gray-500">Admin creates username & password of choice</span>
+                    </div>
+                    <form id="adminCreateForm" onsubmit="handleAdminCreate(event)">
+                        <div class="space-y-3">
+                            <div>
+                                <input type="text" id="adminCreateName" placeholder="Full Name (e.g., John Doe)" required
+                                class="input-field w-full px-3 py-2 rounded-lg text-sm" />
+                            </div>
+                            <div>
+                                <input type="email" id="adminCreateEmail" placeholder="Email (e.g., john@example.com)" required
+                                class="input-field w-full px-3 py-2 rounded-lg text-sm" />
+                            </div>
+                            <div>
+                                <input type="text" id="adminCreatePhone" placeholder="Phone (e.g., 08012345678)" required
+                                class="input-field w-full px-3 py-2 rounded-lg text-sm" />
+                            </div>
+                            <div>
+                                <input type="text" id="adminCreateUsername" placeholder="Username (e.g., john_doe)" required
+                                class="input-field w-full px-3 py-2 rounded-lg text-sm" />
+                                <p class="text-[10px] text-gray-500 mt-1">Choose any username you want</p>
+                            </div>
+                            <div>
+                                <input type="password" id="adminCreatePassword" placeholder="Password (min 8 characters)" required minlength="8"
+                                class="input-field w-full px-3 py-2 rounded-lg text-sm" oninput="checkPasswordStrength(this.value)" />
+                                <div id="passwordStrength" class="password-strength"></div>
+                                <p class="text-[10px] text-gray-500 mt-1">Choose any password (min 8 characters)</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-admin-create w-full mt-3 py-2 rounded-lg text-white text-sm font-semibold">
+                            <i class="fas fa-user-plus mr-1"></i> Create User
+                        </button>
+                    </form>
+                    <p class="text-xs text-gray-500 mt-2 text-center">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Admin creates <strong class="text-purple-400">username</strong> and <strong class="text-purple-400">password</strong> of choice
+                    </p>
+                </div>
+
+                <p class="text-center text-gray-500 text-xs mt-4">
+                    <a href="index.html" class="text-blue-400 hover:text-blue-300 transition">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to User Portal
+                    </a>
+                </p>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgotPasswordForm" class="glass rounded-2xl p-8 slide-up hidden">
+                <div class="flex items-center gap-3 mb-4">
+                    <button onclick="hideForgotPassword()" class="text-gray-400 hover:text-white transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="text-xl font-semibold text-white">Reset Admin Password</h2>
+                </div>
+                <p class="text-gray-400 text-sm mb-6">Enter your admin email and new password</p>
+                <form id="forgotPasswordFormElement" onsubmit="handleForgotPassword(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Admin Email</label>
+                            <input type="email" id="forgotEmail" placeholder="admin@investnow.com" required
+                            class="input-field w-full px-4 py-3 rounded-xl" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">New Password</label>
+                            <div class="relative">
+                                <input type="password" id="forgotNewPassword" placeholder="Min 8 characters" required minlength="8"
+                                class="input-field w-full px-4 py-3 rounded-xl" />
+                                <span class="password-toggle" onclick="togglePassword('forgotNewPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
+                            <div class="relative">
+                                <input type="password" id="forgotConfirmPassword" placeholder="Confirm new password" required
+                                class="input-field w-full px-4 py-3 rounded-xl" />
+                                <span class="password-toggle" onclick="togglePassword('forgotConfirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-admin w-full py-3 rounded-xl text-white font-semibold">
+                            <i class="fas fa-key mr-2"></i> Reset Password
+                        </button>
+                    </div>
+                </form>
+                <p class="text-center text-gray-400 text-sm mt-6">
+                    <button onclick="hideForgotPassword()" class="text-blue-400 hover:text-blue-300 font-medium transition">
+                        Back to Admin Login
+                    </button>
+                </p>
+            </div>
+
+            <div class="mt-6 text-center">
+                <p class="text-xs text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Default: admin@investnow.com / admin123
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- ADMIN DASHBOARD (Hidden until login)           -->
+    <!-- ============================================== -->
+    <div id="adminDashboardScreen" class="hidden min-h-screen bg-[#0a0e17]">
+
+        <!-- Sidebar -->
+        <aside class="sidebar fixed left-0 top-0 h-full w-64 bg-[#111827] border-r border-purple-900/30 z-50 flex flex-col">
+            <div class="p-6 border-b border-purple-900/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-user-shield text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold gradient-text">Admin Portal</h1>
+                </div>
+                <div class="mt-1 text-[10px] text-purple-400/60">
+                    <i class="fas fa-folder mr-1"></i> /admin/
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto hide-scrollbar">
+                <div class="text-xs text-purple-400 font-semibold uppercase tracking-wider px-3 py-2">
+                    <i class="fas fa-folder mr-1"></i> Navigation
+                </div>
+                <a href="#" onclick="navigateTo('adminDashboard')" class="sidebar-link active flex items-center gap-3 text-gray-300 text-sm" data-page="adminDashboard">
+                    <i class="fas fa-gauge-high w-5 text-center sidebar-icon"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="#" onclick="navigateTo('adminUsers')" class="sidebar-link flex items-center gap-3 text-gray-300 text-sm" data-page="adminUsers">
+                    <i class="fas fa-users w-5 text-center sidebar-icon"></i>
+                    <span class="sidebar-text">Users</span>
+                </a>
+                <a href="#" onclick="navigateTo('adminTransactions')" class="sidebar-link flex items-center gap-3 text-gray-300 text-sm" data-page="adminTransactions">
+                    <i class="fas fa-receipt w-5 text-center sidebar-icon"></i>
+                    <span class="sidebar-text">Transactions</span>
+                </a>
+                <a href="#" onclick="navigateTo('adminWithdrawals')" class="sidebar-link flex items-center gap-3 text-gray-300 text-sm" data-page="adminWithdrawals">
+                    <i class="fas fa-arrow-up-right-from-square w-5 text-center sidebar-icon"></i>
+                    <span class="sidebar-text">Withdrawals</span>
+                </a>
+
+                <!-- Folder Structure Display -->
+                <div class="folder-structure mt-4 p-3">
+                    <div class="text-purple-400 text-[10px] uppercase tracking-wider mb-2">📁 Admin Files</div>
+                    <div><span class="folder">├── 📄</span> <span class="file highlight">dashboard.html</span> <span class="text-yellow-400 text-xs">← Current</span></div>
+                    <div><span class="folder">├── 📄</span> <span class="file">users.html</span></div>
+                    <div><span class="folder">├── 📄</span> <span class="file">transactions.html</span></div>
+                    <div><span class="folder">└── 📄</span> <span class="file">withdrawals.html</span></div>
+                </div>
+
+                <!-- Admin Create User (Quick) -->
+                <div class="mt-4 p-3 bg-purple-500/5 border border-purple-500/10 rounded-lg">
+                    <p class="text-[10px] text-purple-400/60">
+                        <i class="fas fa-user-plus mr-1"></i>
+                        Create users with custom username & password
+                    </p>
+                </div>
+            </nav>
+
+            <!-- Admin Info -->
+            <div class="p-4 border-t border-purple-900/30">
+                <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-purple-900/20">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white">
+                        AD
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white truncate">Admin</p>
+                        <p id="adminUserEmail" class="text-xs text-gray-400 truncate">admin@investnow.com</p>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-400 transition" title="Logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                    </button>
+                </div>
+                <div class="mt-2 flex items-center gap-2">
+                    <span class="portal-badge admin text-[10px] bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full">
+                        <i class="fas fa-user-shield mr-1"></i> Admin Portal
+                    </span>
+                    <span class="text-[10px] text-gray-500">/admin/</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content ml-64 min-h-screen">
+            <header class="bg-[#111827]/80 backdrop-blur-lg border-b border-purple-900/30 px-8 py-4 flex items-center justify-between sticky top-0 z-40">
+                <div>
+                    <h2 id="pageTitle" class="text-xl font-semibold text-white">Admin Dashboard</h2>
+                    <span id="pagePath" class="text-xs text-gray-500">/admin/dashboard.html</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="admin-bell" id="adminBellContainer">
+                        <i class="fas fa-bell text-purple-400 text-lg"></i>
+                        <span id="adminNotificationDot" class="notification-dot hidden">0</span>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-purple-400 transition text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <div class="p-8 admin-portal-bg">
+
+                <!-- ========== ADMIN DASHBOARD ========== -->
+                <div id="page-adminDashboard" class="page-content fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">Admin Dashboard</h3>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-folder mr-1"></i> /admin/dashboard.html
+                            </span>
+                        </div>
+                        <span class="badge-admin px-3 py-1 rounded-full text-xs font-semibold">
+                            <i class="fas fa-user-shield mr-1"></i> Admin
+                        </span>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card p-6 rounded-2xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Total Users</p>
+                                    <p id="adminTotalUsers" class="text-2xl font-bold text-purple-400 mt-1">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-users text-purple-400 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">New Users (Today)</p>
+                                    <p id="adminNewUsers" class="text-2xl font-bold text-green-400 mt-1">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                                    <i class="fas fa-user-plus text-green-400 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Total Deposits</p>
+                                    <p id="adminTotalDeposits" class="text-2xl font-bold text-blue-400 mt-1">₦0.00</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                    <i class="fas fa-arrow-down text-blue-400 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Pending Withdrawals</p>
+                                    <p id="adminPendingWithdrawals" class="text-2xl font-bold text-yellow-400 mt-1">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                                    <i class="fas fa-clock text-yellow-400 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New User Alert -->
+                    <div id="newUserAlert" class="hidden mb-6 p-4 bg-purple-500/10 border border-purple-500/30 rounded-xl notification-pop">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center animate-pulse">
+                                <i class="fas fa-user-plus text-purple-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-white font-medium">New User Registered!</p>
+                                <p id="newUserAlertText" class="text-sm text-gray-400">A new user has joined the platform</p>
+                            </div>
+                            <button onclick="dismissNewUserAlert()" class="ml-auto text-gray-400 hover:text-white">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Registrations -->
+                    <div class="glass rounded-2xl p-6 border border-purple-900/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Recent Registrations</h3>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Username</th>
+                                        <th>Referral Code</th>
+                                        <th>Referred By</th>
+                                        <th>Registered</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTableBody">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Admin Quick Actions -->
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass p-4 rounded-xl border border-purple-900/20 text-center">
+                            <i class="fas fa-user-plus text-purple-400 text-2xl mb-2 block"></i>
+                            <p class="text-sm text-gray-300">Create Users</p>
+                            <p class="text-xs text-gray-500">Custom username & password</p>
+                        </div>
+                        <div class="glass p-4 rounded-xl border border-purple-900/20 text-center">
+                            <i class="fas fa-key text-purple-400 text-2xl mb-2 block"></i>
+                            <p class="text-sm text-gray-300">Reset Password</p>
+                            <p class="text-xs text-gray-500">Forgot password feature</p>
+                        </div>
+                        <div class="glass p-4 rounded-xl border border-purple-900/20 text-center">
+                            <i class="fas fa-users text-purple-400 text-2xl mb-2 block"></i>
+                            <p class="text-sm text-gray-300">Manage Users</p>
+                            <p class="text-xs text-gray-500">View all users</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ADMIN USERS ========== -->
+                <div id="page-adminUsers" class="page-content hidden fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">All Users</h3>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-folder mr-1"></i> /admin/users.html
+                            </span>
+                        </div>
+                        <span class="badge-admin px-3 py-1 rounded-full text-xs font-semibold">
+                            <i class="fas fa-users mr-1"></i> <span id="adminUserCount">0</span> Users
+                        </span>
+                    </div>
+
+                    <div class="glass rounded-2xl border border-purple-900/20 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="admin-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Username</th>
+                                        <th>Balance</th>
+                                        <th>Invested</th>
+                                        <th>Referral Code</th>
+                                        <th>Referred By</th>
+                                        <th>Created By</th>
+                                        <th>Registered</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminAllUsersTableBody">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ADMIN TRANSACTIONS ========== -->
+                <div id="page-adminTransactions" class="page-content hidden fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">All Transactions</h3>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-folder mr-1"></i> /admin/transactions.html
+                            </span>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl border border-purple-900/20 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="admin-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>User</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminTransactionsTableBody">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ADMIN WITHDRAWALS ========== -->
+                <div id="page-adminWithdrawals" class="page-content hidden fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">Withdrawal Requests</h3>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-folder mr-1"></i> /admin/withdrawals.html
+                            </span>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl border border-purple-900/20 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="admin-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>User</th>
+                                        <th>Bank</th>
+                                        <th>Account</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminWithdrawalsTableBody">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- JAVASCRIPT - ADMIN PORTAL LOGIC               -->
+    <!-- ============================================== -->
+    <script>
+        // =====================================================
+        // STORAGE HELPERS
+        // =====================================================
+        function getData(key, defaultValue) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            } catch (e) {
+                return defaultValue;
+            }
+        }
+
+        function setData(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {}
+        }
+
+        // =====================================================
+        // APP STATE
+        // =====================================================
+        const APP = {
+            get users() { return getData('investnow_users', []); },
+            set users(val) { setData('investnow_users', val); },
+            get investments() { return getData('investnow_investments', []); },
+            set investments(val) { setData('investnow_investments', val); },
+            get transactions() { return getData('investnow_transactions', []); },
+            set transactions(val) { setData('investnow_transactions', val); },
+            get withdrawals() { return getData('investnow_withdrawals', []); },
+            set withdrawals(val) { setData('investnow_withdrawals', val); },
+            get deposits() { return getData('investnow_deposits', []); },
+            set deposits(val) { setData('investnow_deposits', val); },
+            get isAdmin() { return getData('investnow_is_admin', false); },
+            set isAdmin(val) { setData('investnow_is_admin', val); },
+            get newUsers() { return getData('investnow_new_users', []); },
+            set newUsers(val) { setData('investnow_new_users', val); },
+            get referrals() { return getData('investnow_referrals', []); },
+            set referrals(val) { setData('investnow_referrals', val); },
+            get adminCredentials() { return getData('investnow_admin_credentials', null); },
+            set adminCredentials(val) { setData('investnow_admin_credentials', val); }
+        };
+
+        // Default admin credentials
+        const DEFAULT_ADMIN = {
+            email: 'admin@investnow.com',
+            password: 'admin123'
+        };
+
+        // =====================================================
+        // HELPERS
+        // =====================================================
+        function formatCurrency(amount) {
+            return '₦' + Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        function getNow() {
+            return new Date().toISOString();
+        }
+
+        function getToday() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+            container.classList.remove('hidden');
+            text.textContent = message;
+            const icons = {
+                success: 'fas fa-check-circle text-green-400',
+                error: 'fas fa-exclamation-circle text-red-400',
+                info: 'fas fa-info-circle text-blue-400',
+                warning: 'fas fa-triangle-exclamation text-yellow-400'
+            };
+            icon.className = icons[type] || icons.success;
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => container.classList.add('hidden'), 5000);
+        }
+
+        function togglePassword(id) {
+            const input = document.getElementById(id);
+            const icon = input.parentElement.querySelector('.password-toggle i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            const strength = document.getElementById('passwordStrength');
+            if (password.length === 0) {
+                strength.className = 'password-strength';
+                return;
+            }
+            if (password.length < 4) {
+                strength.className = 'password-strength weak';
+            } else if (password.length < 6) {
+                strength.className = 'password-strength medium';
+            } else {
+                strength.className = 'password-strength strong';
+            }
+        }
+
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function isReferralCodeUnique(code, users) {
+            return !users.some(u => u.referralCode === code);
+        }
+
+        function generateUniqueReferralCode(users) {
+            let code;
+            let attempts = 0;
+            do {
+                code = generateReferralCode();
+                attempts++;
+            } while (!isReferralCodeUnique(code, users) && attempts < 100);
+            return code;
+        }
+
+        function playNotificationSound() {
+            try {
+                const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+
+                setTimeout(() => {
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    osc2.frequency.value = 1000;
+                    osc2.type = 'sine';
+                    gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc2.start(audioCtx.currentTime);
+                    osc2.stop(audioCtx.currentTime + 0.2);
+                }, 200);
+            } catch (e) {}
+        }
+
+        // =====================================================
+        // ADMIN AUTH FUNCTIONS
+        // =====================================================
+        function getAdminCredentials() {
+            const saved = APP.adminCredentials;
+            if (saved && saved.email && saved.password) {
+                return saved;
+            }
+            return DEFAULT_ADMIN;
+        }
+
+        function showForgotPassword() {
+            document.getElementById('adminLoginForm').classList.add('hidden');
+            document.getElementById('forgotPasswordForm').classList.remove('hidden');
+        }
+
+        function hideForgotPassword() {
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+            document.getElementById('forgotPasswordForm').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+            const password = document.getElementById('adminPassword').value;
+
+            const admin = getAdminCredentials();
+
+            if (email === admin.email && password === admin.password) {
+                APP.isAdmin = true;
+                showToast('✅ Welcome Admin!', 'success');
+                showAdminDashboard();
+            } else {
+                showToast('❌ Invalid admin credentials', 'error');
+            }
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+            const newPassword = document.getElementById('forgotNewPassword').value;
+            const confirmPassword = document.getElementById('forgotConfirmPassword').value;
+
+            if (!email) {
+                showToast('Please enter your admin email', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            const admin = getAdminCredentials();
+
+            if (email !== admin.email) {
+                showToast('❌ Invalid admin email', 'error');
+                return;
+            }
+
+            const updatedAdmin = {
+                email: admin.email,
+                password: newPassword
+            };
+            APP.adminCredentials = updatedAdmin;
+
+            showToast('✅ Admin password reset successfully!', 'success');
+
+            document.getElementById('forgotEmail').value = '';
+            document.getElementById('forgotNewPassword').value = '';
+            document.getElementById('forgotConfirmPassword').value = '';
+            hideForgotPassword();
+        }
+
+        // =====================================================
+        // ADMIN CREATE USER - CUSTOM USERNAME & PASSWORD
+        // =====================================================
+        function handleAdminCreate(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('adminCreateName').value.trim();
+            const email = document.getElementById('adminCreateEmail').value.trim().toLowerCase();
+            const phone = document.getElementById('adminCreatePhone').value.trim();
+            const username = document.getElementById('adminCreateUsername').value.trim();
+            const password = document.getElementById('adminCreatePassword').value;
+
+            if (!name || !email || !phone || !username || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            if (APP.users.find(u => u.email === email)) {
+                showToast('Email already registered', 'error');
+                return;
+            }
+
+            if (APP.users.find(u => u.username === username)) {
+                showToast('Username already taken. Please choose another.', 'error');
+                return;
+            }
+
+            const users = APP.users;
+            const userReferralCode = generateUniqueReferralCode(users);
+
+            const user = {
+                id: generateId(),
+                name,
+                email,
+                phone,
+                username: username,
+                password: password,
+                referralCode: userReferralCode,
+                referredBy: null,
+                balance: 0,
+                totalInvested: 0,
+                totalEarnings: 0,
+                referralBonusEarned: 0,
+                totalReferrals: 0,
+                createdAt: getNow(),
+                createdBy: 'admin'
+            };
+
+            users.push(user);
+            APP.users = users;
+
+            showToast(`✅ User "${name}" created successfully!`, 'success');
+            showToast(`Username: ${username} | Password: ${password}`, 'info');
+
+            document.getElementById('adminCreateName').value = '';
+            document.getElementById('adminCreateEmail').value = '';
+            document.getElementById('adminCreatePhone').value = '';
+            document.getElementById('adminCreateUsername').value = '';
+            document.getElementById('adminCreatePassword').value = '';
+            document.getElementById('passwordStrength').className = 'password-strength';
+
+            if (APP.isAdmin) {
+                updateAdminStats();
+                checkNewUsers();
+            }
+        }
+
+        // =====================================================
+        // ADMIN FUNCTIONS
+        // =====================================================
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                APP.isAdmin = false;
+                document.getElementById('adminDashboardScreen').classList.add('hidden');
+                document.getElementById('adminLoginScreen').classList.remove('hidden');
+                showToast('Logged out', 'info');
+            }
+        }
+
+        function checkAutoLogin() {
+            if (APP.isAdmin) {
+                showAdminDashboard();
+                return true;
+            }
+            return false;
+        }
+
+        // =====================================================
+        // DASHBOARD FUNCTIONS
+        // =====================================================
+        function showAdminDashboard() {
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('adminDashboardScreen').classList.remove('hidden');
+
+            const admin = getAdminCredentials();
+            document.getElementById('adminUserEmail').textContent = admin.email;
+
+            updateAdminStats();
+            checkNewUsers();
+            navigateTo('adminDashboard');
+        }
+
+        // =====================================================
+        // ADMIN STATS FUNCTIONS
+        // =====================================================
+        function checkNewUsers() {
+            const users = APP.users;
+            const newUsers = APP.newUsers || [];
+
+            const today = getToday();
+            const recentUsers = users.filter(u => {
+                const regDate = new Date(u.createdAt).toISOString().split('T')[0];
+                return regDate === today;
+            });
+
+            const newUserIds = recentUsers.map(u => u.id);
+            const existingNewIds = newUsers.map(u => u.id);
+            const trulyNew = newUserIds.filter(id => !existingNewIds.includes(id));
+
+            if (trulyNew.length > 0) {
+                const newUsersList = users.filter(u => trulyNew.includes(u.id));
+                const updatedNewUsers = [...newUsers, ...newUsersList];
+                APP.newUsers = updatedNewUsers;
+                showNewUserAlert(newUsersList[0]);
+                playNotificationSound();
+                updateAdminBell();
+            }
+
+            updateAdminStats();
+        }
+
+        function showNewUserAlert(user) {
+            const alert = document.getElementById('newUserAlert');
+            const text = document.getElementById('newUserAlertText');
+            alert.classList.remove('hidden');
+            text.textContent = `${user.name} (${user.email}) just registered! Username: ${user.username}`;
+            clearTimeout(window.alertTimeout);
+            window.alertTimeout = setTimeout(() => {
+                alert.classList.add('hidden');
+            }, 10000);
+        }
+
+        function dismissNewUserAlert() {
+            document.getElementById('newUserAlert').classList.add('hidden');
+        }
+
+        function updateAdminBell() {
+            const newUsers = APP.newUsers || [];
+            const dot = document.getElementById('adminNotificationDot');
+            if (newUsers.length > 0) {
+                dot.classList.remove('hidden');
+                dot.textContent = newUsers.length;
+            } else {
+                dot.classList.add('hidden');
+            }
+        }
+
+        function updateAdminStats() {
+            const users = APP.users;
+            const transactions = APP.transactions;
+            const withdrawals = APP.withdrawals;
+            const deposits = APP.deposits;
+
+            document.getElementById('adminTotalUsers').textContent = users.length;
+
+            const today = getToday();
+            const todayUsers = users.filter(u => {
+                const regDate = new Date(u.createdAt).toISOString().split('T')[0];
+                return regDate === today;
+            });
+            document.getElementById('adminNewUsers').textContent = todayUsers.length;
+
+            const totalDeposits = deposits.filter(d => d.status === 'approved').reduce((sum, d) => sum + d.amount, 0);
+            document.getElementById('adminTotalDeposits').textContent = formatCurrency(totalDeposits);
+
+            const pendingWithdrawals = withdrawals.filter(w => w.status === 'pending').length;
+            document.getElementById('adminPendingWithdrawals').textContent = pendingWithdrawals;
+
+            document.getElementById('adminUserCount').textContent = users.length;
+
+            renderAdminUsersTable();
+            renderAdminAllUsersTable();
+            renderAdminTransactionsTable();
+            renderAdminWithdrawalsTable();
+        }
+
+        // =====================================================
+        // ADMIN TABLE RENDERERS
+        // =====================================================
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            const users = APP.users;
+            const sorted = [...users].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
+
+            if (sorted.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="8" class="text-center text-gray-400 py-6">No users registered yet</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(u => {
+                const referrer = APP.users.find(r => r.referralCode === u.referredBy);
+                return `
+                    <tr class="${isNewUser(u.id) ? 'new-user-row' : ''}">
+                        <td class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center text-xs font-bold text-white">
+                                ${u.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </span>
+                            ${u.name}
+                        </td>
+                        <td>${u.email}</td>
+                        <td>${u.phone || 'N/A'}</td>
+                        <td><span class="badge-info px-2 py-1 rounded-full text-xs font-mono">${u.username || 'N/A'}</span></td>
+                        <td><span class="badge-referral px-2 py-1 rounded-full text-xs font-mono">${u.referralCode || 'N/A'}</span></td>
+                        <td>${referrer ? referrer.name : 'None'}</td>
+                        <td>${new Date(u.createdAt).toLocaleDateString()} ${new Date(u.createdAt).toLocaleTimeString()}</td>
+                        <td><span class="badge-success px-2 py-1 rounded-full text-xs">Active</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminAllUsersTable() {
+            const tbody = document.getElementById('adminAllUsersTableBody');
+            const users = APP.users;
+
+            if (users.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="11" class="text-center text-gray-400 py-6">No users registered yet</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map((u, index) => {
+                const referrer = APP.users.find(r => r.referralCode === u.referredBy);
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td>${u.phone || 'N/A'}</td>
+                        <td><span class="badge-info px-2 py-1 rounded-full text-xs font-mono">${u.username || 'N/A'}</span></td>
+                        <td>${formatCurrency(u.balance || 0)}</td>
+                        <td>${formatCurrency(u.totalInvested || 0)}</td>
+                        <td><span class="badge-referral px-2 py-1 rounded-full text-xs font-mono">${u.referralCode || 'N/A'}</span></td>
+                        <td>${referrer ? referrer.name : 'None'}</td>
+                        <td><span class="badge-admin px-2 py-1 rounded-full text-xs">${u.createdBy === 'admin' ? 'Admin' : 'User'}</span></td>
+                        <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminTransactionsTable() {
+            const tbody = document.getElementById('adminTransactionsTableBody');
+            const txs = APP.transactions;
+            const sorted = [...txs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 50);
+
+            if (sorted.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-gray-400 py-6">No transactions yet</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(t => {
+                const user = APP.users.find(u => u.id === t.userId);
+                return `
+                    <tr>
+                        <td>${new Date(t.createdAt).toLocaleDateString()}</td>
+                        <td>${user ? user.name : 'Unknown'}</td>
+                        <td>${t.description}</td>
+                        <td class="${t.type === 'credit' ? 'text-green-400' : 'text-red-400'}">${t.type === 'credit' ? '+' : ''}${formatCurrency(t.amount)}</td>
+                        <td><span class="badge ${t.status === 'completed' ? 'badge-success' : t.status === 'pending' ? 'badge-pending' : 'badge-danger'}">${t.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminWithdrawalsTable() {
+            const tbody = document.getElementById('adminWithdrawalsTableBody');
+            const withdrawals = APP.withdrawals;
+            const sorted = [...withdrawals].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            if (sorted.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="7" class="text-center text-gray-400 py-6">No withdrawal requests yet</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(w => {
+                const user = APP.users.find(u => u.id === w.userId);
+                return `
+                    <tr>
+                        <td>${new Date(w.createdAt).toLocaleDateString()}</td>
+                        <td>${user ? user.name : 'Unknown'}</td>
+                        <td>${w.bank}</td>
+                        <td>${w.account}</td>
+                        <td class="font-medium">${formatCurrency(w.amount)}</td>
+                        <td><span class="badge ${w.status === 'approved' ? 'badge-success' : w.status === 'pending' ? 'badge-pending' : 'badge-danger'}">${w.status}</span></td>
+                        <td>
+                            ${w.status === 'pending' ? `
+                                <button onclick="adminApproveWithdrawal('${w.id}')" class="btn-success text-xs px-3 py-1 rounded-lg text-white mr-1">Approve</button>
+                                <button onclick="adminRejectWithdrawal('${w.id}')" class="btn-danger text-xs px-3 py-1 rounded-lg text-white">Reject</button>
+                            ` : '<span class="text-gray-400 text-xs">Processed</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function isNewUser(userId) {
+            const newUsers = APP.newUsers || [];
+            return newUsers.some(u => u.id === userId);
+        }
+
+        function adminApproveWithdrawal(withdrawalId) {
+            const w = APP.withdrawals.find(w => w.id === withdrawalId);
+            if (w && w.status === 'pending') {
+                w.status = 'approved';
+                APP.withdrawals = APP.withdrawals;
+
+                const tx = APP.transactions.find(t => t.description.includes('Withdrawal request') && t.userId === w
+                    .userId && t.status === 'pending');
+                if (tx) {
+                    tx.status = 'completed';
+                    APP.transactions = APP.transactions;
+                }
+
+                showToast(`✅ Withdrawal of ${formatCurrency(w.amount)} approved!`, 'success');
+                updateAdminStats();
+            }
+        }
+
+        function adminRejectWithdrawal(withdrawalId) {
+            const w = APP.withdrawals.find(w => w.id === withdrawalId);
+            if (w && w.status === 'pending') {
+                w.status = 'rejected';
+                APP.withdrawals = APP.withdrawals;
+
+                const user = APP.users.find(u => u.id === w.userId);
+                if (user) {
+                    user.balance = (user.balance || 0) + w.amount;
+                    APP.users = APP.users;
+                }
+
+                const tx = APP.transactions.find(t => t.description.includes('Withdrawal request') && t.userId === w
+                    .userId && t.status === 'pending');
+                if (tx) {
+                    tx.status = 'rejected';
+                    APP.transactions = APP.transactions;
+                }
+
+                showToast(`❌ Withdrawal of ${formatCurrency(w.amount)} rejected. Funds returned.`, 'warning');
+                updateAdminStats();
+            }
+        }
+
+        // =====================================================
+        // NAVIGATION
+        // =====================================================
+        function navigateTo(page) {
+            const pages = {
+                adminDashboard: document.getElementById('page-adminDashboard'),
+                adminUsers: document.getElementById('page-adminUsers'),
+                adminTransactions: document.getElementById('page-adminTransactions'),
+                adminWithdrawals: document.getElementById('page-adminWithdrawals'),
+            };
+
+            Object.values(pages).forEach(p => p.classList.add('hidden'));
+            if (pages[page]) pages[page].classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.toggle('active', link.dataset.page === page);
+            });
+
+            const titles = {
+                adminDashboard: 'Admin Dashboard',
+                adminUsers: 'User Management',
+                adminTransactions: 'All Transactions',
+                adminWithdrawals: 'Withdrawal Requests'
+            };
+
+            const paths = {
+                adminDashboard: '/admin/dashboard.html',
+                adminUsers: '/admin/users.html',
+                adminTransactions: '/admin/transactions.html',
+                adminWithdrawals: '/admin/withdrawals.html'
+            };
+
+            document.getElementById('pageTitle').textContent = titles[page] || 'Admin Dashboard';
+            document.getElementById('pagePath').textContent = paths[page] || '/admin/';
+
+            updateAdminStats();
+            checkNewUsers();
+        }
+
+        // =====================================================
+        // PERIODIC NEW USER CHECK
+        // =====================================================
+        function startNewUserMonitoring() {
+            setInterval(() => {
+                if (APP.isAdmin) {
+                    checkNewUsers();
+                }
+            }, 5000);
+        }
+
+        // =====================================================
+        // DEBUG HELPERS
+        // =====================================================
+        function debugUsers() {
+            console.log('📊 Users:', APP.users);
+            console.log('💰 Investments:', APP.investments);
+            console.log('💳 Transactions:', APP.transactions);
+            console.log('🏦 Withdrawals:', APP.withdrawals);
+            console.log('🏦 Deposits:', APP.deposits);
+            console.log('🔔 New Users:', APP.newUsers);
+            console.log('👑 Is Admin:', APP.isAdmin);
+            console.log('🔗 Referrals:', APP.referrals);
+            console.log('🔑 Admin Credentials:', APP.adminCredentials);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Delete ALL data?')) { localStorage.clear();
+                location.reload(); }
+        }
+
+        // =====================================================
+        // INIT
+        // =====================================================
+        function init() {
+            if (!APP.adminCredentials) {
+                APP.adminCredentials = DEFAULT_ADMIN;
+            }
+
+            if (!checkAutoLogin()) {
+                document.getElementById('adminLoginScreen').classList.remove('hidden');
+                document.getElementById('adminDashboardScreen').classList.add('hidden');
+            }
+            startNewUserMonitoring();
+
+            setTimeout(() => {
+                if (APP.isAdmin) {
+                    checkNewUsers();
+                }
+            }, 1000);
+
+            console.log('🚀 InvestNow Admin Portal Loaded!');
+            console.log('👑 Admin Login: ' + getAdminCredentials().email + ' / ' + getAdminCredentials().password);
+            console.log('👤 Admin creates custom username & password for users');
+            console.log('🔑 Forgot password feature available');
+            console.log('💡 Type "debugUsers()" or "clearAllData()"');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
